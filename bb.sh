@@ -31,26 +31,32 @@
 #   bb auth status
 #   bb setup                          Interactive credential setup
 
-# ── Dependency detection ────────────────────────────────────────────────────────
-_bb_find_bin() {
-  local name="$1"
-  local path
-  path=$(command -v "$name" 2>/dev/null)
-  if [[ -z "$path" ]]; then
-    echo "bb: '$name' not found. Install it and ensure it's on your PATH." >&2
-    return 1
-  fi
-  echo "$path"
-}
+# ── Ensure common binary paths are available ────────────────────────────────────
+# Needed for non-interactive shells (CI, automation, AI agents) where ~/.zshrc
+# hasn't run yet. Only adds paths that exist on this system.
+for _bb_p in /opt/homebrew/bin /usr/local/bin /usr/bin; do
+  [[ -d "$_bb_p" ]] && [[ ":$PATH:" != *":$_bb_p:"* ]] && PATH="$_bb_p:$PATH"
+done
+unset _bb_p
+export PATH
 
-_BB_CURL="${_BB_CURL:-$(_bb_find_bin curl)}"
-_BB_JQ="${_BB_JQ:-$(_bb_find_bin jq)}"
-_BB_PY="${_BB_PY:-$(_bb_find_bin python3)}"
+# ── Dependency detection (lazy — resolved on first use) ─────────────────────────
+_bb_resolve_deps() {
+  [[ -n "$_BB_DEPS_RESOLVED" ]] && return 0
+  _BB_CURL="${_BB_CURL:-$(command -v curl 2>/dev/null)}"
+  _BB_JQ="${_BB_JQ:-$(command -v jq 2>/dev/null)}"
+  _BB_PY="${_BB_PY:-$(command -v python3 2>/dev/null)}"
+  if [[ -z "$_BB_CURL" ]]; then echo "bb: 'curl' not found." >&2; return 1; fi
+  if [[ -z "$_BB_JQ" ]]; then echo "bb: 'jq' not found. Install with: brew install jq" >&2; return 1; fi
+  if [[ -z "$_BB_PY" ]]; then echo "bb: 'python3' not found." >&2; return 1; fi
+  _BB_DEPS_RESOLVED=1
+}
 
 # ── Credentials ─────────────────────────────────────────────────────────────────
 _BB_CREDS="${BB_CREDENTIALS_FILE:-$HOME/.config/bb/credentials}"
 
 _bb_load_creds() {
+  _bb_resolve_deps || return 1
   if [[ ! -f "$_BB_CREDS" ]]; then
     echo "bb: credentials not found at $_BB_CREDS" >&2
     echo "    Run 'bb setup' to configure." >&2
