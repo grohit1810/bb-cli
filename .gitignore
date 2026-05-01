@@ -1,0 +1,4 @@
+credentials
+*.swp
+*.swo
+.DS_Store
