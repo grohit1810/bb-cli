@@ -28,7 +28,7 @@ If you use GitHub's `gh` CLI and wish Bitbucket had the same thing — this is i
 ## Installation
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/bb-cli.git
+git clone https://github.com/grohit1810/bb-cli.git
 cd bb-cli
 ./install.sh
 ```
@@ -46,23 +46,23 @@ Works with any zsh plugin manager out of the box:
 
 **zinit:**
 ```zsh
-zinit light YOUR_USERNAME/bb-cli
+zinit light grohit1810/bb-cli
 ```
 
 **sheldon** (`~/.config/sheldon/plugins.toml`):
 ```toml
 [plugins.bb-cli]
-github = "YOUR_USERNAME/bb-cli"
+github = "grohit1810/bb-cli"
 ```
 
 **antidote** (`~/.zsh_plugins.txt`):
 ```
-YOUR_USERNAME/bb-cli
+grohit1810/bb-cli
 ```
 
 **oh-my-zsh** (clone to custom plugins):
 ```bash
-git clone https://github.com/YOUR_USERNAME/bb-cli.git ${ZSH_CUSTOM:-~/.oh-my-zsh/custom}/plugins/bb-cli
+git clone https://github.com/grohit1810/bb-cli.git ${ZSH_CUSTOM:-~/.oh-my-zsh/custom}/plugins/bb-cli
 ```
 Then add `bb-cli` to your `plugins=(...)` array in `~/.zshrc`.
 
